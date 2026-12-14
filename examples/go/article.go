@@ -1,0 +1,39 @@
+// la Repubblica Article API – Go example
+// Usage: PILOTERR_API_KEY=your-key go run article.go
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"time"
+)
+
+func main() {
+	params := url.Values{}
+	params.Set("query", "https://www.repubblica.it/sport/formulauno/2026/12/06/news/verstappen_vince_gp_abu_dhabi_f1-425776641/")
+
+	req, _ := http.NewRequest("GET", "https://api.piloterr.com/v2/repubblica/article?"+params.Encode(), nil)
+	req.Header.Set("x-api-key", os.Getenv("PILOTERR_API_KEY"))
+
+	client := &http.Client{Timeout: 120 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		panic(err)
+	}
+	defer resp.Body.Close()
+
+	body, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusOK {
+		fmt.Fprintf(os.Stderr, "Piloterr error %d: %s\n", resp.StatusCode, body)
+		os.Exit(1)
+	}
+
+	var pretty bytes.Buffer
+	json.Indent(&pretty, body, "", "  ")
+	fmt.Println(pretty.String())
+}
