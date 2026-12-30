@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="la Repubblica Scraper API by Piloterr – scrape la Repubblica data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=repubblica-scraper"><img src="images/banner.png" alt="la Repubblica Scraper API by Piloterr – scrape la Repubblica data as JSON" width="100%"></a>
 </p>
 
 # la Repubblica Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=repubblica-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr la Repubblica Scraper API** lets you extract public data from la Repubblica as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **la Repubblica Article API** — Read one la Repubblica story: headline, byline, timestamps, and paragraphs.
-- **la Repubblica Search API** — List la Repubblica stories from the front page, a section URL, or a keyword.
+- **la Repubblica Article API** — Get the headline, summary, authors, dates, section, image and paragraphs of a la Repubblica article from its URL, for Italian news monitoring.
+- **la Repubblica Search API** — List the links of la Repubblica's front page or of a section URL, optionally filtered by keyword, with titles, for Italian news monitoring.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [la Repubblica Article API](#la-repubblica-article-api) | `/v2/repubblica/article` | 100 | Read one la Repubblica story |
-| [la Repubblica Search API](#la-repubblica-search-api) | `/v2/repubblica/search` | 100 | List la Repubblica stories from the front page, a section URL, or a keyword. |
+| [la Repubblica Article API](#la-repubblica-article-api) | `/v2/repubblica/article` | 100 | Get the headline, summary, authors, dates, section, image and paragraphs of a la Repubblica article from its URL, for Italian news monitoring. |
+| [la Repubblica Search API](#la-repubblica-search-api) | `/v2/repubblica/search` | 100 | List the links of la Repubblica's front page or of a section URL, optionally filtered by keyword, with titles, for Italian news monitoring. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=repubblica-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## la Repubblica Article API
 
-Read one la Repubblica story: headline, byline, timestamps, and paragraphs.
+Get the headline, summary, authors, dates, section, image and paragraphs of a la Repubblica article from its URL, for Italian news monitoring.
 
 `GET | POST https://api.piloterr.com/v2/repubblica/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one la Repubblica story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | la Repubblica article URL from search. |
+| `query` | string | ✅ | URL of an article on repubblica.it, or its path starting with a slash. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/repubblica/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.repubblica.it/sport/formulauno/2026/12/06/news/verstappen_vince_gp_abu_dhabi_f1-425776641/",
+        "query": "https://www.repubblica.it/cultura/2026/12/28/news/murdoku_libro_piu_venduto_2026_libro_gioco_manuel_garand-425830789/",
     },
     timeout=120,
 )
@@ -88,11 +88,13 @@ type LaRepubblicaArticle = {
   section?: string;
   image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
+  description?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.repubblica.it/sport/formulauno/2026/12/06/news/verstappen_vince_gp_abu_dhabi_f1-425776641/",
+  "query": "https://www.repubblica.it/cultura/2026/12/28/news/murdoku_libro_piu_venduto_2026_libro_gioco_manuel_garand-425830789/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/repubblica/article?${params}`, {
@@ -113,7 +115,7 @@ POST https://api.piloterr.com/v2/repubblica/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.repubblica.it/sport/formulauno/2026/12/06/news/verstappen_vince_gp_abu_dhabi_f1-425776641/"}
+{"query": "https://www.repubblica.it/cultura/2026/12/28/news/murdoku_libro_piu_venduto_2026_libro_gioco_manuel_garand-425830789/"}
 ```
 </details>
 
@@ -123,18 +125,20 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.repubblica.it/sport/formulauno/2026/12/06/news/verstappen_vince_gp_abu_dhabi_f1-425776641/",
-  "title": "Verstappen super ad Abu Dhabi, prima pensa al ritiro e poi trionfa. Battuti Piastri e Antonelli",
+  "url": "https://www.repubblica.it/cultura/2026/12/28/news/murdoku_libro_piu_venduto_2026_libro_gioco_manuel_garand-425830789/",
+  "title": "“Murdoku” è il libro più venduto dell’anno nel Paese dei lettori che vogliono tornare bambini",
   "authors": [
     "example"
   ],
-  "section": "Formula Uno",
-  "image_url": "https://www.repstatic.it/content/nazionale/img/2026/12/06/163608797-8422b830-2363-49bd-abb0-232bc6c1aedb.jpg",
+  "section": "Cultura",
+  "image_url": "https://www.repstatic.it/content/nazionale/img/2026/12/28/155600075-83c386a1-d300-4c45-984d-0b12e46e213c.jpg",
   "paragraphs": [
-    "L’olandese della Red Bull vince l’ultima gara della stagione e dedica il successo allo zio scomparso da pochi giorni. Kimi terzo e felice…",
+    "Il manuale gioco di Manuel Garand si piazza al primo posto nella top ten 2026 con 250 mila copie",
     "L'ascolto è riservato agli abbonati premium"
   ],
-  "published_at": "2026-12-06T15:37:06Z"
+  "updated_at": "2026-12-28T14:56:16Z",
+  "description": "Il manuale gioco di Manuel Garand si piazza al primo posto nella top ten 2026 con 250 mila copie",
+  "published_at": "2026-12-28T14:56:16Z"
 }
 ```
 
@@ -142,17 +146,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `section` | string |  |
-| `image_url` | string |  |
-| `paragraphs` | string[] |  |
-| `published_at` | string |  |
+| `url` | string | URL of the article that was read. |
+| `title` | string | Headline of the article. |
+| `authors` | string[] | Author names, when published. |
+| `section` | string | Section of the article. |
+| `image_url` | string | URL of the main image. |
+| `paragraphs` | string[] | Text in reading order, one string per paragraph or subheading. |
+| `updated_at` | string | Last update date and time, ISO 8601, when published. |
+| `description` | string | Short summary published with the article. |
+| `published_at` | string | Publication date and time, ISO 8601. |
 
 ## la Repubblica Search API
 
-List la Repubblica stories from the front page, a section URL, or a keyword.
+List the links of la Repubblica's front page or of a section URL, optionally filtered by keyword, with titles, for Italian news monitoring.
 
 `GET | POST https://api.piloterr.com/v2/repubblica/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -160,8 +166,8 @@ List la Repubblica stories from the front page, a section URL, or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a la Repubblica URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Empty for the front page, a URL on repubblica.it, or keywords that filter the front page titles. |
+| `page` | number | — | Page of the list, 20 links per page, starting at 1. |
 
 ### Python example
 
@@ -174,7 +180,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/repubblica/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.repubblica.it",
+        "query": "https://www.repubblica.it/economia/",
     },
     timeout=120,
 )
@@ -191,7 +197,6 @@ type LaRepubblicaSearch = {
   results?: {
     url?: string;
     title?: string;
-    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -203,7 +208,7 @@ type LaRepubblicaSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.repubblica.it",
+  "query": "https://www.repubblica.it/economia/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/repubblica/search?${params}`, {
@@ -224,7 +229,7 @@ POST https://api.piloterr.com/v2/repubblica/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.repubblica.it"}
+{"query": "https://www.repubblica.it/economia/"}
 ```
 </details>
 
@@ -236,9 +241,12 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.repubblica.it/sport/formulauno/2026/12/06/news/verstappen_vince_gp_abu_dhabi_f1-425776641/",
-      "title": "Verstappen super ad Abu Dhabi, prima pensa al ritiro e poi trionfa. Battuti Piastri e Antonelli",
-      "image_url": "https://www.repstatic.it/content/nazionale/img/2026/12/06/163608797-8422b830-2363-49bd-abb0-232bc6c1aedb.jpg"
+      "url": "https://www.repubblica.it/esteri/2026/12/28/news/trump_annuncio_attacco_di_precisione_contro_cuba_per_eliminare_programma_droni_e_missili…",
+      "title": "Il presidente: “Operazione completata, non invieremo truppe di terra”"
+    },
+    {
+      "url": "https://www.repubblica.it/cronaca/2026/12/28/news/citta_italiane_sostegno_cuba_attacco_usa-425830405/",
+      "title": "Da Milano a Palermo, manifestazioni in dieci città"
     }
   ],
   "pagination": {
@@ -255,11 +263,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Links of this page: title, url and, when the link has a picture, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `results[].image_url` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (links returned), total_results, total_pages and next (null on la Repubblica). |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -293,7 +300,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — la Repubblica plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — la Repubblica plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=repubblica-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -309,11 +316,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/repubblica/article` **100**, `/v2/repubblica/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/repubblica/article` **100**, `/v2/repubblica/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=repubblica-scraper) for plans.
 
 ### What data does the la Repubblica API return?
 
-Each endpoint returns structured JSON: **la Repubblica Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **la Repubblica Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
+Each endpoint returns structured JSON: **la Repubblica Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **la Repubblica Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate la Repubblica results?
 
@@ -352,20 +359,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=repubblica-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=repubblica-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=repubblica-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=repubblica-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>la Repubblica is a trademark of its respective owner. This repository is not affiliated with or endorsed by la Repubblica. Examples are released under the MIT license.</sub>
